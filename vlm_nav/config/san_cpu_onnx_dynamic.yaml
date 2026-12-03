@@ -1,0 +1,59 @@
+# SAN ONNX Runtime deployment preset with runtime vocabulary weights.
+# The graph has fixed image size (3x320x480) but its class dimension is dynamic.
+name: san_cpu_onnx_dynamic
+date: 2026-11-30
+
+model:
+  family: SAN
+  variant: san_vit_b_16
+  runtime: onnxruntime + text-only CLIP
+  san_repo: /home/nical/Personal/new_journey/SAN
+  weights: .cache_san/san_vit_b_16.pth
+  weights_sha256: d616d2767b206d66b70a7742398c9b818beaf9742e134894449196af11bf19da
+  onnx: .cache_san/san_dynamic_side05_320.onnx
+  onnx_sha256: 0197098efadbd265d118739e1d10e778b3e630eebae5be2949b1cf7ca5e72411
+  onnx_bytes: 377922786
+  input_shape: [3, 320, 480]
+  output_shape: [C, 320, 480]
+  classifier_input: classifier_weight
+  template_set: vild
+  rec_downsample_method: bilinear
+  onnx_threads: 8
+
+preprocess:
+  resize: direct
+  side_scale: 0.5
+  clip_scale: 0.5
+
+labels:
+  source: runtime vocabulary
+  # For the Seealpsee reproduction this is previous Estimate (8 labels + other).
+
+fusion:
+  other_category_weight: 0.3
+  softmax_temperature: 0.3
+  other_values:
+    risk: 1.0
+    steppable: 0.0
+    preferred_area: 0.0
+
+expected:
+  onnx_forward_seconds: 0.28
+  image_path_total_seconds: 0.30
+  cold_first_vocabulary_seconds: 7.0
+  warm_first_process_seconds: 0.4
+  cached_vocabulary_seconds: 0.4
+  peak_rss_cold_mb: 2030
+  peak_rss_warm_mb: 1457
+  risk_mae: 0.0516
+  steppable_mae: 0.0839
+  preferred_area_mae: 0.0686
+
+caveat: >-
+  The first time a new vocabulary is seen, the text-only CLIP tower is loaded
+  and all labels are encoded (about 6.7 s total on CPU). Weights are cached
+  under .cache_san/vocab; a warm restart skips the text tower entirely
+  (about 0.34 s first frame, 1.46 GB). The image graph is fixed at 320x480;
+  arbitrary input images are stretched to that shape and the output is
+  bilinearly resized back. The dynamic graph is for deployment/integration;
+  the fixed graph remains the canonical benchmark.

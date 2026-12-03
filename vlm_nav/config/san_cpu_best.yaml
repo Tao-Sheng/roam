@@ -1,0 +1,83 @@
+# Best SAN CPU reproduction on ROAM's Seealpsee clip (2026-11-30).
+# This is the configuration that minimized layer disagreement with the
+# recorded SAN semantic images. It is a frozen preset, not a tuning target.
+name: san_cpu_best
+date: 2026-11-30
+
+data:
+  root: examples/elevation_mapping/data/seealpsee_trail
+  frames: 96
+  image_glob: images/*.jpg
+  labels: labels.json
+  labels_source: previous
+
+model:
+  family: SAN
+  variant: san_vit_b_16
+  san_repo: /home/nical/Personal/new_journey/SAN
+  config: configs/san_clip_vit_res4_coco.yaml
+  weights: .cache_san/san_vit_b_16.pth
+  weights_sha256: d616d2767b206d66b70a7742398c9b818beaf9742e134894449196af11bf19da
+  device: cpu
+  half_precision: false
+  clip_pretrained: null
+
+preprocess:
+  short_side: 640
+  side_scale: 1.0
+  clip_scale: 0.5
+
+labels:
+  # Previous Estimate is embedded in labels.json["response"].
+  # It has 8 labels (current label_estimation has 6).
+  source: previous
+  expected_labels:
+    - gravel_path
+    - grass
+    - people
+    - trees
+    - bushes
+    - rocky_ground
+    - slope
+    - buildings
+  values:
+    trees:
+      steppable: 0.076171875
+    bushes:
+      steppable: 0.734375
+    slope:
+      preferred_area: 0.22666015625
+
+fusion:
+  other_category_weight: 0.3
+  softmax_temperature: 0.3
+  other_values:
+    risk: 1.0
+    # The paper says 1.0, but the recorded SAN layers and the repo default
+    # both agree better with 0.0. This is the frozen best-reproduction value.
+    steppable: 0.0
+    preferred_area: 0.0
+
+output:
+  dir: docs/results/san_cpu_best
+  layers:
+    - risk
+    - steppable
+    - preferred_area
+  resolution: input
+
+expected:
+  risk:
+    mae: 0.0399
+    corr: 0.9839
+  steppable:
+    mae: 0.0664
+    corr: 0.9465
+  preferred_area:
+    mae: 0.0708
+    corr: 0.9896
+
+caveat: >-
+  The recorded SAN layers are a model output, not ground truth. The numbers are
+  agreement with the recording, not absolute segmentation accuracy. The current
+  six-label label_estimation is not the label version used by this preset.

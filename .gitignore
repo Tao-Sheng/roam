@@ -15,3 +15,9 @@ rosbags/
 
 # example.py --save_images output
 result/
+
+# CPU open-vocab segmentation demo dependencies (large, not source)
+.deps_san/
+.venv_san/
+.cache_san/
+.deps_onnx/

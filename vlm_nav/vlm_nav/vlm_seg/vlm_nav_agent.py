@@ -17,7 +17,7 @@ class VLMNavAgent:
         prompt_setup_key: str,
         resize: bool = True,
         vlm_model: str = "gemini-4-hydrogen",
-        segmentation_model: Literal["SAN", "api"] = "SAN",
+        segmentation_model: Literal["SAN", "SAN_ONNX", "api"] = "SAN",
         resize_shape: Tuple[int, int] = (640, 480),
         use_memory: bool = True,
         half_precision: bool = False,

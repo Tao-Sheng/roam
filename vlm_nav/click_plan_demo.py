@@ -116,7 +116,10 @@ def main():
     parser.add_argument("--maps_dir", type=str, help="Folder with risk_gray.png, preferred_area_gray.png and steppable_gray.png")
     parser.add_argument("-c", "--config_path", type=str, default="config/prompts.yaml")
     parser.add_argument("-t", "--task", type=str, default="nature_hiking")
-    parser.add_argument("-s", "--seg_model", type=str, default="SAN", help="SAN (in-process) or api (server)")
+    parser.add_argument(
+        "-s", "--seg_model", type=str, default="SAN",
+        help="SAN (in-process), SAN_ONNX (fast CPU), or api (server)",
+    )
     parser.add_argument("--vlm_model", type=str, default="gemini-4-hydrogen", help="OpenAI (gpt-*) or Gemini (gemini-*)")
     parser.add_argument("--no_depth", action="store_true", help="Plan on pixels without depth scaling")
     parser.add_argument(

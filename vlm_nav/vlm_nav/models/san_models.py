@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import os
+import sys
+from pathlib import Path
 import torch
 import numpy as np
 
@@ -28,6 +30,20 @@ def resolve_model(name, config=None):
         return {
             "name": "api",
             "model": san_predict,
+        }
+    elif name == "SAN_ONNX":
+        # The ONNX deployment helper lives next to the repo's vlm_nav package.
+        repo_vlm_dir = Path(__file__).resolve().parents[2]
+        sys.path.insert(0, str(repo_vlm_dir))
+        from san_onnx_model import SANONNXModel
+
+        return {
+            "name": "SAN_ONNX",
+            "model": SANONNXModel(
+                config.onnx_path,
+                config.onnx_weights_path,
+                threads=config.onnx_threads,
+            ),
         }
     else:
         raise NotImplementedError(f"Model {name} is not implemented in the repo")

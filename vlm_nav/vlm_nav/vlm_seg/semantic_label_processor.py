@@ -53,6 +53,13 @@ class SegmentationParameters:
     segmentation_model: str = "SAN"
     model_config_file: str = "../configs/san_clip_vit_res4_coco.yaml"
     model_weight_path: str = os.path.join(ABSOLUTE_DIR_PATH, "../saved_models/san_vit_b_16.pth")
+    onnx_path: str = os.path.join(
+        ABSOLUTE_DIR_PATH, "../../../.cache_san/san_dynamic_side05_320.onnx"
+    )
+    onnx_weights_path: str = os.path.join(
+        ABSOLUTE_DIR_PATH, "../../../.cache_san/san_vit_b_16.pth"
+    )
+    onnx_threads: int = 8
     other_category_weight: float = 0.3
     softmax_temperature: float = 0.3
     half_precision: bool = False

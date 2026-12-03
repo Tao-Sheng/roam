@@ -1,0 +1,82 @@
+# SAN ViT-B/16 CPU fast preset, exported to ONNX and run with ONNX Runtime.
+# The graph is fixed-shape/fixed-vocabulary; regenerate it when labels change.
+# For deployment with VLM-generated labels use san_cpu_onnx_dynamic.yaml instead.
+name: san_cpu_onnx_fast
+date: 2026-11-30
+
+data:
+  root: examples/elevation_mapping/data/seealpsee_trail
+  frames: 96
+  labels: labels.json
+  labels_source: previous
+
+model:
+  family: SAN
+  variant: san_vit_b_16
+  runtime: onnxruntime
+  san_repo: /home/nical/Personal/new_journey/SAN
+  config: configs/san_clip_vit_res4_coco.yaml
+  weights: .cache_san/san_vit_b_16.pth
+  weights_sha256: d616d2767b206d66b70a7742398c9b818beaf9742e134894449196af11bf19da
+  onnx: .cache_san/san_fast_side05.onnx
+  onnx_sha256: c11f5fea1c483517ad6162c333a7ee35de38b3eddd4e05dd53865024c2db1e22
+  onnx_bytes: 377943256
+  input_shape: [3, 320, 480]
+  output_shape: [9, 427, 640]
+  opset: 15
+  # The official rec head uses adaptive max pooling, which torch 1.12 cannot
+  # export. At side_scale=0.5 the bias is already 30x20, so the bilinear
+  # replacement is an identity and matches the max-pool graph to ~1e-5.
+  rec_downsample_method: bilinear
+
+preprocess:
+  # Direct resize to the fixed ONNX input. This is 480x320, not the canonical
+  # 959x320 + one-pixel ImageList pad used by the accuracy-first preset.
+  resize: direct
+  side_scale: 0.5
+  clip_scale: 0.5
+
+labels:
+  source: previous
+  expected_labels:
+    - gravel_path
+    - grass
+    - people
+    - trees
+    - bushes
+    - rocky_ground
+    - slope
+    - buildings
+
+fusion:
+  other_category_weight: 0.3
+  softmax_temperature: 0.3
+  other_values:
+    risk: 1.0
+    steppable: 0.0
+    preferred_area: 0.0
+
+expected:
+  timing_seconds:
+    load: 0.71
+    preprocess: 0.002
+    forward: 0.249
+    post: 0.012
+    total: 0.264
+  peak_rss_mb: 1609
+  risk:
+    mae: 0.0516
+    corr: 0.9670
+  steppable:
+    mae: 0.0839
+    corr: 0.9213
+  preferred_area:
+    mae: 0.0686
+    corr: 0.9832
+
+caveat: >-
+  This is a speed/accuracy trade-off, not the accuracy-first preset. Side-adapter
+  and CLIP inputs are both half resolution. The risk and steppable channels
+  degrade by roughly 15-30% MAE versus the 640/320 PyTorch preset; preferred_area
+  improves slightly because the output is smoother. Recorded SAN is a model
+  output, not ground truth. Dynamic int8 was tested and rejected (accuracy loss).

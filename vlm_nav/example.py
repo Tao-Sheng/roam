@@ -19,7 +19,10 @@ parser.add_argument(
     "-t", "--task", type=str, default="nature_hiking", help="The prompt setup key in the config file"
 )
 
-parser.add_argument("-s", "--seg_model", type=str, default="SAN", help="The segmentation model to use. SAN or api")
+parser.add_argument(
+    "-s", "--seg_model", type=str, default="SAN",
+    help="The segmentation model to use: SAN, SAN_ONNX, or api",
+)
 parser.add_argument(
     "-l", "--labels", type=str, required=False, help="Labels as a JSON string or a .json file; skips the VLM"
 )
