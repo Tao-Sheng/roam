@@ -1,0 +1,77 @@
+{
+  "onnx": {
+    "format": "san-vit-b16-onnx-fixed-shape",
+    "onnx": ".cache_san/san_fast_side05.onnx",
+    "onnx_bytes": 377943256,
+    "onnx_sha256": "c11f5fea1c483517ad6162c333a7ee35de38b3eddd4e05dd53865024c2db1e22",
+    "export_seconds": 8.12369990348816,
+    "config": "/home/nical/Personal/new_journey/SAN/configs/san_clip_vit_res4_coco.yaml",
+    "weights": "/home/nical/Personal/new_journey/roam/.cache_san/san_vit_b_16.pth",
+    "weights_sha256": "d616d2767b206d66b70a7742398c9b818beaf9742e134894449196af11bf19da",
+    "labels_source": "previous",
+    "vocab": [
+      "gravel_path",
+      "grass",
+      "people",
+      "trees",
+      "bushes",
+      "rocky_ground",
+      "slope",
+      "buildings",
+      "other"
+    ],
+    "side_scale": 0.5,
+    "clip_scale": 0.5,
+    "clip_resolution": 1.0,
+    "input_shape": [
+      3,
+      320,
+      480
+    ],
+    "output_shape": [
+      9,
+      427,
+      640
+    ],
+    "rec_downsample_method": "bilinear",
+    "opset": 15,
+    "torch_version": "1.12.1+cu102",
+    "onnx_version": "1.14.1",
+    "note": "Export switches adaptive max pooling to bilinear. At side_scale=0.5 the rec-head bias is already 30x20, so this is an identity and ONNX matches the max-pool graph to ~1e-5. At other side scales the bilinear graph differs from max pooling."
+  },
+  "weights_sha256": "d616d2767b206d66b70a7742398c9b818beaf9742e134894449196af11bf19da",
+  "timing": {
+    "preprocess": {
+      "mean": 0.0020082689285724578,
+      "std": 0.00021147804423825054
+    },
+    "forward": {
+      "mean": 0.24933675215531062,
+      "std": 0.014304998594820203
+    },
+    "post": {
+      "mean": 0.012278705114416274,
+      "std": 0.006004349038629146
+    },
+    "total": {
+      "mean": 0.2636237261982994,
+      "std": 0.015764884940293107
+    }
+  },
+  "peak_rss_mb": 1609.1015625,
+  "expected": {
+    "risk": {
+      "mae": 0.0516,
+      "corr": 0.9669
+    },
+    "steppable": {
+      "mae": 0.0839,
+      "corr": 0.9213
+    },
+    "preferred_area": {
+      "mae": 0.0686,
+      "corr": 0.9832
+    }
+  },
+  "caveat": "recorded SAN is a model output, not ground truth; metrics are agreement with the recording."
+}

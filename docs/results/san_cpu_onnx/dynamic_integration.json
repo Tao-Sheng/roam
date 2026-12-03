@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-30",
+  "backend": "SAN_ONNX",
+  "graph": ".cache_san/san_dynamic_side05_320.onnx",
+  "graph_sha256": "0197098efadbd265d118739e1d10e778b3e630eebae5be2949b1cf7ca5e72411",
+  "model": "SAN ViT-B/16, side_scale=0.5, clip_scale=0.5",
+  "input_shape": [
+    3,
+    320,
+    480
+  ],
+  "output_shape": [
+    "C",
+    320,
+    480
+  ],
+  "classifier_input": "classifier_weight",
+  "text_classifier": "ov_classifier.* only, reconstructed from san_vit_b_16.pth",
+  "cached_process_seconds": 0.45,
+  "fixed_onnx_layer_diff": {
+    "risk": {
+      "mae": 0.000123,
+      "max_abs": 0.003779
+    },
+    "steppable": {
+      "mae": 0.000146,
+      "max_abs": 0.0041
+    },
+    "preferred_area": {
+      "mae": 0.000102,
+      "max_abs": 0.00564
+    }
+  },
+  "reduced_vocabulary": {
+    "dropped": "buildings",
+    "output_classes": 8,
+    "process_seconds": 0.25
+  },
+  "caveat": "Cold vocabulary: load text tower + encode 14 templates, about 7.5 s total. Warm cache: no text tower, 0.3-0.45 s per frame at 1.46 GB. Recorded SAN is not ground truth.",
+  "cold_processor_init_seconds": 2.01,
+  "cold_first_process_seconds": 7.48,
+  "warm_processor_init_seconds": 1.11,
+  "warm_first_process_seconds": 0.45,
+  "peak_rss_cold_mb": 2033,
+  "peak_rss_warm_mb": 1457,
+  "vocab_cache": ".cache_san/vocab/<vocab-sha>.npy",
+  "example_cli": {
+    "command": "vlm_nav/example.py ... -s SAN_ONNX -l docs/deepseek_vlm_samples/hiking_lake_labels.json",
+    "wall_seconds": 2.76,
+    "peak_rss_mb": 1257,
+    "note": "warm vocab cache; includes imports, init, segmentation, plotting and image saving"
+  }
+}
